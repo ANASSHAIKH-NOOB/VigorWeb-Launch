@@ -1,0 +1,2711 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>vigorWeb — Websites, AI & Automation for Local Businesses</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    /* ─── TOKENS ─────────────────────────────────────── */
+    :root {
+      --cream: #FAF8F5;
+      --cream2: #F2EFE9;
+      --sand: #E4DED5;
+      --sand2: #D6CEBF;
+      --ink: #1A1815;
+      --ink2: #3D3A36;
+      --mist: #7A736C;
+      --accent: #1E50D4;
+      --pop: #E8722A;
+      --green: #15803D;
+      --serif: 'Instrument Serif', Georgia, serif;
+      --sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --r: 10px;
+      --rLg: 18px;
+      --max: 1100px;
+      --nav: 66px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    html {
+      scroll-behavior: smooth
+    }
+
+    body {
+      font-family: var(--sans);
+      background: var(--cream);
+      color: var(--ink);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased
+    }
+
+    body.cursor-ready {
+      cursor: none
+    }
+
+    body.cursor-ready a,
+    body.cursor-ready button {
+      cursor: none
+    }
+
+    /* ─── CURSOR ─────────────────────────────────────── */
+    #cD {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 8px;
+      height: 8px;
+      background: var(--ink);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: background .2s, width .15s, height .15s;
+      will-change: transform;
+    }
+
+    #cR {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 38px;
+      height: 38px;
+      border: 1.5px solid rgba(26, 24, 21, .25);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: width .25s, height .25s, border-color .25s;
+      will-change: transform;
+    }
+
+    body.hov #cR {
+      width: 56px;
+      height: 56px;
+      border-color: var(--accent)
+    }
+
+    body.hov #cD {
+      background: var(--accent);
+      width: 10px;
+      height: 10px
+    }
+
+    /* hide on touch devices */
+    @media(max-width:900px) {
+
+      #cD,
+      #cR {
+        display: none
+      }
+
+      body,
+      a,
+      button,
+      .sc,
+      .wc,
+      .prc {
+        cursor: auto !important
+      }
+    }
+
+    /* ─── PROGRESS ───────────────────────────────────── */
+    #prog {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--pop));
+      z-index: 1000;
+      width: 0%
+    }
+
+    /* ─── NAV ────────────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      height: var(--nav);
+      padding: 0 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background .3s, box-shadow .3s;
+    }
+
+    nav.stuck {
+      background: rgba(250, 248, 245, .94);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 1px 0 var(--sand)
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none
+    }
+
+    .nw {
+      font-family: var(--sans);
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -.035em
+    }
+
+    .nw span {
+      color: var(--accent)
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2.25rem;
+      list-style: none
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink2);
+      letter-spacing: .005em;
+      transition: color .2s
+    }
+
+    .nav-links a:hover {
+      color: var(--ink)
+    }
+
+    .nav-cta {
+      background: var(--ink);
+      color: #fff !important;
+      padding: 9px 22px;
+      border-radius: 100px;
+      font-size: 13px !important;
+      font-weight: 600 !important;
+      letter-spacing: .01em;
+      transition: background .2s, transform .15s !important;
+    }
+
+    .nav-cta:hover {
+      background: var(--accent) !important;
+      transform: translateY(-1px)
+    }
+
+    .burger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 4px
+    }
+
+    .burger span {
+      width: 21px;
+      height: 1.5px;
+      background: var(--ink);
+      display: block;
+      transition: all .3s
+    }
+
+    .mob {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 99;
+      background: var(--cream);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2rem
+    }
+
+    .mob.on {
+      display: flex
+    }
+
+    .mob a {
+      text-decoration: none;
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: clamp(2.2rem, 8vw, 3.5rem);
+      font-style: italic;
+      transition: color .2s
+    }
+
+    .mob a:hover {
+      color: var(--accent)
+    }
+
+    @media(max-width:860px) {
+      .nav-links {
+        display: none
+      }
+
+      .burger {
+        display: flex
+      }
+    }
+
+    /* ─── HELPERS ────────────────────────────────────── */
+    .mx {
+      max-width: var(--max);
+      margin: 0 auto
+    }
+
+    section {
+      padding: 7rem 2.5rem
+    }
+
+    @media(max-width:640px) {
+      section {
+        padding: 5rem 1.5rem
+      }
+    }
+
+    .eye {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--mist);
+      margin-bottom: 1rem
+    }
+
+    .eye::before {
+      content: '';
+      width: 18px;
+      height: 1px;
+      background: var(--sand2)
+    }
+
+    h2.sec {
+      font-family: var(--serif);
+      font-size: clamp(2rem, 4.5vw, 3.1rem);
+      font-weight: 400;
+      line-height: 1.1;
+      letter-spacing: -.025em;
+      color: var(--ink)
+    }
+
+    h2.sec em {
+      font-style: italic;
+      color: var(--mist)
+    }
+
+    /* ─── REVEAL ─────────────────────────────────────── */
+    /* elements outside hero — hidden until scrolled into view */
+    .rv,
+    .rv2,
+    .rv3 {
+      opacity: 0;
+      transform: translateY(26px);
+      transition: opacity .7s ease, transform .7s ease
+    }
+
+    .rv.in {
+      opacity: 1;
+      transform: none
+    }
+
+    .rv2.in {
+      opacity: 1;
+      transform: none;
+      transition-delay: .15s
+    }
+
+    .rv3.in {
+      opacity: 1;
+      transform: none;
+      transition-delay: .3s
+    }
+
+    /* hero elements — animate immediately on load, ignore observer */
+    #hero .rv,
+    #hero .rv2,
+    #hero .rv3 {
+      opacity: 0;
+      animation: heroIn .75s ease forwards;
+    }
+
+    #hero .rv {
+      animation-delay: .1s
+    }
+
+    #hero .rv2 {
+      animation-delay: .3s
+    }
+
+    #hero .rv3 {
+      animation-delay: .5s
+    }
+
+    @keyframes heroIn {
+      from {
+        opacity: 0;
+        transform: translateY(22px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    /* ─── HERO ───────────────────────────────────────── */
+    #hero {
+      min-height: 100svh;
+      padding: var(--nav) 2.5rem 5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    @media(max-width:640px) {
+      #hero {
+        padding: calc(var(--nav) + 2rem) 1.5rem 4rem
+      }
+    }
+
+    /* dot grid */
+    #hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background-image: radial-gradient(circle, rgba(26, 24, 21, .1) 1px, transparent 1px);
+      background-size: 30px 30px;
+      mask-image: radial-gradient(ellipse 90% 80% at 50% 50%, black 20%, transparent 100%);
+    }
+
+    /* ghost word */
+    .ghost {
+      position: absolute;
+      bottom: -4%;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: var(--serif);
+      font-size: clamp(110px, 24vw, 300px);
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(26, 24, 21, .04);
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 0;
+      letter-spacing: -.04em;
+      user-select: none;
+      font-style: italic;
+      opacity: .6;
+    }
+
+    /* hero inner must sit above ghost */
+    .hero-in {
+      position: relative;
+      z-index: 2;
+      max-width: var(--max);
+      margin: 0 auto;
+      width: 100%
+    }
+
+
+    /* available pill */
+    .avail {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      background: var(--cream2);
+      border: 1px solid var(--sand);
+      border-radius: 100px;
+      padding: 6px 16px 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink2);
+      letter-spacing: .02em;
+      margin-bottom: 2rem;
+    }
+
+    .avail-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: dp 2.2s infinite
+    }
+
+    @keyframes dp {
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1)
+      }
+
+      50% {
+        opacity: .4;
+        transform: scale(1.5)
+      }
+    }
+
+    h1.hh {
+      font-family: var(--serif);
+      font-size: clamp(3.25rem, 8.5vw, 6.75rem);
+      font-weight: 400;
+      line-height: 1.0;
+      letter-spacing: -.03em;
+      color: var(--ink);
+      max-width: 840px;
+      margin-bottom: 1.75rem;
+    }
+
+    h1.hh em {
+      font-style: italic;
+      color: var(--accent)
+    }
+
+    .ul-line {
+      display: inline-block;
+      position: relative
+    }
+
+    .ul-line::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -3px;
+      height: 2px;
+      background: var(--pop);
+      border-radius: 2px;
+      transform: scaleX(0);
+      transform-origin: left;
+      animation: ul .55s 1.1s ease forwards;
+    }
+
+    @keyframes ul {
+      to {
+        transform: scaleX(1)
+      }
+    }
+
+    .hero-desc {
+      font-size: clamp(14.5px, 1.8vw, 16.5px);
+      color: var(--ink2);
+      max-width: 500px;
+      line-height: 1.72;
+      margin-bottom: 2.5rem
+    }
+
+    .hero-row {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      flex-wrap: wrap
+    }
+
+    .btn-p {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--ink);
+      color: #fff;
+      padding: 13px 28px;
+      border-radius: 100px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      border: none;
+      cursor: none;
+      letter-spacing: .01em;
+      transition: background .2s, transform .15s, box-shadow .2s;
+    }
+
+    .btn-p:hover {
+      background: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(30, 80, 212, .22)
+    }
+
+    .btn-p svg {
+      width: 16px;
+      height: 16px
+    }
+
+    .btn-g {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--mist);
+      font-size: 13.5px;
+      font-weight: 500;
+      text-decoration: none;
+      padding: 13px 0;
+      transition: color .2s;
+      cursor: none
+    }
+
+    .btn-g:hover {
+      color: var(--ink)
+    }
+
+    /* hero floaters */
+    .floaters {
+      position: absolute;
+      right: 2.5rem;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 1
+    }
+
+    .flt {
+      background: var(--cream);
+      border: 1px solid var(--sand);
+      border-radius: var(--r);
+      padding: 13px 17px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, .06);
+      animation: fl1 4s ease-in-out infinite;
+    }
+
+    .flt:nth-child(2) {
+      animation: fl2 4s 1.4s ease-in-out infinite
+    }
+
+    .flt:nth-child(3) {
+      animation: fl1 4s 2.6s ease-in-out infinite
+    }
+
+    @keyframes fl1 {
+
+      0%,
+      100% {
+        transform: translateY(0)
+      }
+
+      50% {
+        transform: translateY(-7px)
+      }
+    }
+
+    @keyframes fl2 {
+
+      0%,
+      100% {
+        transform: translateY(0)
+      }
+
+      50% {
+        transform: translateY(-9px)
+      }
+    }
+
+    .flt-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--cream2);
+      border: 1px solid var(--sand);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0
+    }
+
+    .flt-icon svg {
+      width: 16px;
+      height: 16px;
+      stroke: var(--ink2);
+      fill: none;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round
+    }
+
+    .flt-t {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.3
+    }
+
+    .flt-s {
+      font-size: 10.5px;
+      color: var(--mist);
+      margin-top: 1px
+    }
+
+    @media(max-width:960px) {
+      .floaters {
+        display: none
+      }
+    }
+
+    /* ─── MARQUEE ────────────────────────────────────── */
+    .mq-wrap {
+      overflow: hidden;
+      background: var(--ink);
+      padding: 13px 0;
+      border-top: 1px solid rgba(255, 255, 255, .05)
+    }
+
+    .mq-track {
+      display: flex;
+      gap: 2.5rem;
+      white-space: nowrap;
+      animation: mq 24s linear infinite
+    }
+
+    @keyframes mq {
+      to {
+        transform: translateX(-50%)
+      }
+    }
+
+    .mq-i {
+      display: flex;
+      align-items: center;
+      gap: 2.5rem;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, .4)
+    }
+
+    .mq-sep {
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: var(--pop);
+      flex-shrink: 0
+    }
+
+    /* ─── ABOUT ──────────────────────────────────────── */
+    #about {
+      background: var(--cream2)
+    }
+
+    .about-g {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 5rem;
+      align-items: center
+    }
+
+    @media(max-width:800px) {
+      .about-g {
+        grid-template-columns: 1fr;
+        gap: 3rem
+      }
+    }
+
+    /* logo showcase */
+    .logo-panel {
+      background: var(--cream);
+      border: 1px solid var(--sand);
+      border-radius: var(--rLg);
+      padding: 3rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2.25rem;
+      position: relative;
+      overflow: hidden;
+      min-height: 360px;
+      justify-content: center;
+    }
+
+    .logo-panel::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 65% 55% at 50% 38%, rgba(30, 80, 212, .055) 0%, transparent 70%);
+    }
+
+    .ld {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      z-index: 1
+    }
+
+    .ld-mark svg {
+      width: 72px;
+      height: 72px
+    }
+
+    .ld-word {
+      font-family: var(--sans);
+      font-weight: 700;
+      font-size: 1.65rem;
+      letter-spacing: -.04em;
+      color: var(--ink)
+    }
+
+    .ld-word span {
+      color: var(--accent)
+    }
+
+    .ld-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--mist);
+      margin-top: -6px
+    }
+
+    .logo-vars {
+      display: flex;
+      gap: .75rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      z-index: 1
+    }
+
+    .lv {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -.025em
+    }
+
+    .lv svg {
+      width: 22px;
+      height: 22px
+    }
+
+    .lv-a {
+      background: var(--cream2);
+      border: 1px solid var(--sand);
+      color: var(--ink)
+    }
+
+    .lv-b {
+      background: var(--ink);
+      color: #fff
+    }
+
+    .lv-c {
+      background: var(--accent);
+      color: #fff
+    }
+
+    .lv span {
+      opacity: .4
+    }
+
+    .about-t p {
+      font-size: 15px;
+      color: var(--ink2);
+      line-height: 1.75;
+      margin-bottom: 1.25rem
+    }
+
+    .about-t p b {
+      color: var(--ink);
+      font-weight: 600
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 1.75rem
+    }
+
+    .chip {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink2);
+      padding: 5px 13px;
+      border: 1px solid var(--sand);
+      border-radius: 100px;
+      background: var(--cream);
+      transition: all .2s
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+      color: var(--accent)
+    }
+
+    /* ─── SERVICES ───────────────────────────────────── */
+    .svc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 3.5rem;
+      gap: 2rem;
+      flex-wrap: wrap
+    }
+
+    .svc-top p {
+      font-size: 15px;
+      color: var(--ink2);
+      max-width: 360px;
+      line-height: 1.7
+    }
+
+    .svc-g {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem
+    }
+
+    @media(max-width:700px) {
+      .svc-g {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .sc {
+      border: 1px solid var(--sand);
+      border-radius: var(--rLg);
+      padding: 2.25rem;
+      background: var(--cream);
+      position: relative;
+      overflow: hidden;
+      transition: box-shadow .3s, transform .3s, border-color .3s;
+      cursor: none;
+    }
+
+    .sc:hover {
+      box-shadow: 0 16px 48px rgba(0, 0, 0, .07);
+      transform: translateY(-4px);
+      border-color: rgba(30, 80, 212, .2)
+    }
+
+    .sc.ft {
+      background: var(--ink);
+      border-color: var(--ink);
+      grid-column: span 2;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      align-items: center
+    }
+
+    @media(max-width:700px) {
+      .sc.ft {
+        grid-column: span 1;
+        grid-template-columns: 1fr
+      }
+    }
+
+    /* service icon box */
+    .sc-ico-wrap {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: var(--cream2);
+      border: 1px solid var(--sand);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.25rem
+    }
+
+    .sc-ico-wrap svg {
+      width: 20px;
+      height: 20px;
+      stroke: var(--ink2);
+      fill: none;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round
+    }
+
+    .sc.ft .sc-ico-wrap {
+      background: rgba(255, 255, 255, .08);
+      border-color: rgba(255, 255, 255, .12)
+    }
+
+    .sc.ft .sc-ico-wrap svg {
+      stroke: rgba(255, 255, 255, .6)
+    }
+
+    .sc-num {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--sand2);
+      margin-bottom: 1.25rem
+    }
+
+    .sc-name {
+      font-family: var(--serif);
+      font-size: 1.35rem;
+      font-weight: 400;
+      line-height: 1.2;
+      color: var(--ink);
+      margin-bottom: .7rem;
+      letter-spacing: -.02em
+    }
+
+    .sc-desc {
+      font-size: 13.5px;
+      color: var(--ink2);
+      line-height: 1.65;
+      margin-bottom: 1.25rem
+    }
+
+    .sc-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px
+    }
+
+    .sc-p {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 10px;
+      border-radius: 100px;
+      background: var(--cream2);
+      border: 1px solid var(--sand);
+      color: var(--mist)
+    }
+
+    .sc.ft .sc-name,
+    .sc.ft .sc-num {
+      color: #fff
+    }
+
+    .sc.ft .sc-name {
+      color: #fff
+    }
+
+    .sc.ft .sc-num {
+      color: rgba(255, 255, 255, .25)
+    }
+
+    .sc.ft .sc-desc {
+      color: rgba(255, 255, 255, .5)
+    }
+
+    .sc.ft .sc-p {
+      background: rgba(255, 255, 255, .07);
+      border-color: rgba(255, 255, 255, .1);
+      color: rgba(255, 255, 255, .4)
+    }
+
+    .ft-stats {
+      display: flex;
+      flex-direction: column;
+      gap: 10px
+    }
+
+    .ft-s {
+      background: rgba(255, 255, 255, .05);
+      border: 1px solid rgba(255, 255, 255, .09);
+      border-radius: var(--r);
+      padding: 15px 18px
+    }
+
+    .ft-sv {
+      font-family: var(--serif);
+      font-size: 1.75rem;
+      color: #fff;
+      line-height: 1;
+      font-style: italic
+    }
+
+    .ft-sl {
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, .4);
+      margin-top: 3px
+    }
+
+    /* ─── PROCESS ────────────────────────────────────── */
+    #process {
+      background: var(--cream2)
+    }
+
+    .proc-g {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.25rem;
+      margin-top: 3.5rem
+    }
+
+    @media(max-width:800px) {
+      .proc-g {
+        grid-template-columns: 1fr 1fr
+      }
+    }
+
+    @media(max-width:500px) {
+      .proc-g {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .ps {
+      background: var(--cream);
+      border: 1px solid var(--sand);
+      border-radius: var(--r);
+      padding: 1.75rem
+    }
+
+    .ps-n {
+      font-family: var(--serif);
+      font-size: 2.25rem;
+      color: var(--sand);
+      line-height: 1;
+      margin-bottom: 1rem;
+      font-style: italic
+    }
+
+    .ps-t {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: .45rem
+    }
+
+    .ps-d {
+      font-size: 12.5px;
+      color: var(--mist);
+      line-height: 1.65
+    }
+
+    /* ─── WHO ────────────────────────────────────────── */
+    .who-g {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--sand);
+      border: 1px solid var(--sand);
+      border-radius: var(--rLg);
+      overflow: hidden;
+      margin-top: 3.5rem
+    }
+
+    @media(max-width:700px) {
+      .who-g {
+        grid-template-columns: 1fr 1fr
+      }
+    }
+
+    @media(max-width:480px) {
+      .who-g {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .wc {
+      background: var(--cream);
+      padding: 1.85rem 1.75rem;
+      transition: background .22s;
+      cursor: none
+    }
+
+    .wc:hover {
+      background: var(--cream2)
+    }
+
+    .wc-ico {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background: var(--cream2);
+      border: 1px solid var(--sand);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1rem
+    }
+
+    .wc-ico svg {
+      width: 18px;
+      height: 18px;
+      stroke: var(--ink2);
+      fill: none;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round
+    }
+
+    .wc-n {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: .35rem
+    }
+
+    .wc-d {
+      font-size: 12.5px;
+      color: var(--mist);
+      line-height: 1.6;
+      margin-bottom: .85rem
+    }
+
+    .wc-v {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent)
+    }
+
+    /* ─── PROOF ──────────────────────────────────────── */
+    #proof {
+      background: var(--ink)
+    }
+
+    #proof .eye {
+      color: rgba(255, 255, 255, .3)
+    }
+
+    #proof .eye::before {
+      background: rgba(255, 255, 255, .1)
+    }
+
+    #proof h2.sec {
+      color: #fff
+    }
+
+    #proof h2.sec em {
+      color: rgba(255, 255, 255, .3)
+    }
+
+    .proof-g {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1px;
+      background: rgba(255, 255, 255, .07);
+      border: 1px solid rgba(255, 255, 255, .07);
+      border-radius: var(--rLg);
+      overflow: hidden;
+      margin-top: 3.5rem
+    }
+
+    @media(max-width:800px) {
+      .proof-g {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .pc {
+      background: var(--ink);
+      padding: 2.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem
+    }
+
+    .pc-stars {
+      display: flex;
+      gap: 3px
+    }
+
+    .pc-stars svg {
+      width: 14px;
+      height: 14px;
+      fill: #FBBF24
+    }
+
+    .pc-t {
+      font-family: var(--serif);
+      font-size: 1rem;
+      font-style: italic;
+      color: rgba(255, 255, 255, .7);
+      line-height: 1.7;
+      flex: 1
+    }
+
+    .pc-n {
+      font-size: 13px;
+      font-weight: 600;
+      color: #fff
+    }
+
+    .pc-b {
+      font-size: 11px;
+      color: rgba(255, 255, 255, .3);
+      margin-top: 2px
+    }
+
+    .pnums {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      margin-top: 4rem;
+      padding-top: 4rem;
+      border-top: 1px solid rgba(255, 255, 255, .08)
+    }
+
+    @media(max-width:640px) {
+      .pnums {
+        grid-template-columns: 1fr 1fr
+      }
+    }
+
+    .pn-v {
+      font-family: var(--serif);
+      font-size: 2.9rem;
+      color: var(--pop);
+      font-style: italic;
+      line-height: 1
+    }
+
+    .pn-l {
+      font-size: 12px;
+      color: rgba(255, 255, 255, .35);
+      margin-top: 6px
+    }
+
+    /* ─── PRICING ────────────────────────────────────── */
+    .pi {
+      text-align: center;
+      max-width: 520px;
+      margin: 0 auto 4rem
+    }
+
+    .pi p {
+      font-size: 15px;
+      color: var(--ink2);
+      margin-top: 1rem;
+      line-height: 1.7
+    }
+
+    .price-g {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1.5rem
+    }
+
+    @media(max-width:800px) {
+      .price-g {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .prc {
+      border: 1px solid var(--sand);
+      border-radius: var(--rLg);
+      overflow: hidden;
+      transition: transform .25s, box-shadow .25s
+    }
+
+    .prc:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 48px rgba(0, 0, 0, .07)
+    }
+
+    .prc.hot {
+      border: 2px solid var(--accent)
+    }
+
+    .prc-h {
+      padding: 1.75rem;
+      border-bottom: 1px solid var(--sand);
+      background: var(--cream2)
+    }
+
+    .prc.hot .prc-h {
+      background: var(--accent)
+    }
+
+    .prc-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      background: var(--pop);
+      color: #fff;
+      padding: 3px 10px;
+      border-radius: 100px;
+      margin-bottom: .75rem
+    }
+
+    .prc-tier {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--mist);
+      margin-bottom: .5rem
+    }
+
+    .prc.hot .prc-tier {
+      color: rgba(255, 255, 255, .6)
+    }
+
+    .prc-price {
+      font-family: var(--serif);
+      font-size: 2.25rem;
+      letter-spacing: -.04em;
+      color: var(--ink);
+      line-height: 1
+    }
+
+    .prc.hot .prc-price {
+      color: #fff
+    }
+
+    .prc-sub {
+      font-size: 12px;
+      color: var(--mist);
+      margin-top: 5px
+    }
+
+    .prc.hot .prc-sub {
+      color: rgba(255, 255, 255, .5)
+    }
+
+    .prc-b {
+      padding: 1.75rem
+    }
+
+    .pf {
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+      font-size: 13px;
+      color: var(--ink2);
+      padding: 6px 0;
+      border-bottom: 1px solid var(--cream2);
+      line-height: 1.5
+    }
+
+    .pf:last-child {
+      border: none
+    }
+
+    .pf svg {
+      width: 14px;
+      height: 14px;
+      stroke: var(--green);
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+      margin-top: 2px
+    }
+
+    .prc.hot .pf svg {
+      stroke: var(--pop)
+    }
+
+    .price-note {
+      text-align: center;
+      margin-top: 2rem;
+      font-size: 13px;
+      color: var(--mist)
+    }
+
+    .price-note a {
+      color: var(--ink);
+      font-weight: 600;
+      text-decoration: none
+    }
+
+    .price-note a:hover {
+      color: var(--accent)
+    }
+
+    /* ─── CONTACT ────────────────────────────────────── */
+    #contact {
+      background: var(--cream2)
+    }
+
+    .con-g {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 6rem;
+      align-items: start
+    }
+
+    @media(max-width:860px) {
+      .con-g {
+        grid-template-columns: 1fr;
+        gap: 3rem
+      }
+    }
+
+    .con-lede p {
+      font-size: 15px;
+      color: var(--ink2);
+      line-height: 1.75;
+      margin: 1.25rem 0 2.5rem
+    }
+
+    .ci-list {
+      display: flex;
+      flex-direction: column;
+      gap: .9rem
+    }
+
+    .ci {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px
+    }
+
+    .ci-ic {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background: var(--cream);
+      border: 1px solid var(--sand);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0
+    }
+
+    .ci-ic svg {
+      width: 16px;
+      height: 16px;
+      stroke: var(--ink2);
+      fill: none;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round
+    }
+
+    .ci-v {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink)
+    }
+
+    .ci-s {
+      font-size: 11px;
+      color: var(--mist);
+      margin-top: 1px
+    }
+
+    /* form */
+    .fb {
+      background: var(--cream);
+      border: 1px solid var(--sand);
+      border-radius: var(--rLg);
+      padding: 2.5rem
+    }
+
+    @media(max-width:480px) {
+      .fb {
+        padding: 1.75rem
+      }
+    }
+
+    .fb-t {
+      font-family: var(--serif);
+      font-size: 1.35rem;
+      color: var(--ink);
+      margin-bottom: .3rem
+    }
+
+    .fb-s {
+      font-size: 13px;
+      color: var(--mist);
+      margin-bottom: 1.75rem
+    }
+
+    .fr {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem
+    }
+
+    @media(max-width:500px) {
+      .fr {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .fld {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 1rem
+    }
+
+    .fld label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--mist)
+    }
+
+    .fld input,
+    .fld select,
+    .fld textarea {
+      font-family: var(--sans);
+      font-size: 14px;
+      color: var(--ink);
+      background: var(--cream2);
+      border: 1.5px solid transparent;
+      border-radius: 8px;
+      padding: 11px 14px;
+      outline: none;
+      transition: border-color .2s, background .2s;
+      width: 100%;
+      resize: none;
+      -webkit-appearance: none;
+      cursor: text;
+    }
+
+    .fld input:focus,
+    .fld select:focus,
+    .fld textarea:focus {
+      border-color: var(--accent);
+      background: var(--cream)
+    }
+
+    .fld textarea {
+      min-height: 100px
+    }
+
+    .fld select {
+      cursor: pointer
+    }
+
+    .fsub {
+      width: 100%;
+      padding: 14px;
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      border-radius: 100px;
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: .25rem;
+      letter-spacing: .01em;
+      transition: background .2s, transform .15s;
+    }
+
+    .fsub:hover {
+      background: var(--accent);
+      transform: translateY(-1px)
+    }
+
+    .fsub svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round
+    }
+
+    .fok {
+      display: none;
+      text-align: center;
+      padding: 3rem 1rem
+    }
+
+    .fok-ic {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: rgba(21, 128, 61, .1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1rem
+    }
+
+    .fok-ic svg {
+      width: 24px;
+      height: 24px;
+      stroke: var(--green);
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round
+    }
+
+    .fok h3 {
+      font-family: var(--serif);
+      font-size: 1.4rem;
+      margin-bottom: .4rem
+    }
+
+    .fok p {
+      font-size: 13px;
+      color: var(--mist)
+    }
+
+    /* ─── FOOTER ─────────────────────────────────────── */
+    footer {
+      background: var(--ink);
+      color: #fff;
+      padding: 4rem 2.5rem 2.5rem
+    }
+
+    .ft-g {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr 1fr;
+      gap: 3rem;
+      max-width: var(--max);
+      margin: 0 auto;
+      padding-bottom: 3rem;
+      border-bottom: 1px solid rgba(255, 255, 255, .07)
+    }
+
+    @media(max-width:800px) {
+      .ft-g {
+        grid-template-columns: 1fr 1fr
+      }
+    }
+
+    @media(max-width:500px) {
+      .ft-g {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .ft-brand p {
+      font-size: 13px;
+      color: rgba(255, 255, 255, .35);
+      margin-top: .75rem;
+      line-height: 1.6;
+      max-width: 240px
+    }
+
+    .ft-col h4 {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, .22);
+      margin-bottom: .85rem
+    }
+
+    .ft-col a {
+      display: block;
+      font-size: 13px;
+      color: rgba(255, 255, 255, .5);
+      text-decoration: none;
+      margin-bottom: .45rem;
+      transition: color .2s
+    }
+
+    .ft-col a:hover {
+      color: #fff
+    }
+
+    .ft-b {
+      max-width: var(--max);
+      margin: 2rem auto 0;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 12px;
+      color: rgba(255, 255, 255, .2)
+    }
+
+    .ft-b a {
+      color: rgba(255, 255, 255, .3);
+      text-decoration: none
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="cD"></div>
+  <div id="cR"></div>
+  <div id="prog"></div>
+
+  <!-- ══ NAV ══ -->
+  <nav id="nav">
+    <a href="#" class="nav-logo">
+      <!-- V mark + orange dot -->
+      <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
+        <rect width="32" height="32" rx="7" fill="#1A1815" />
+        <path d="M8.5 9.5L16 22.5L23.5 9.5" stroke="white" stroke-width="2.2" stroke-linecap="round"
+          stroke-linejoin="round" />
+        <circle cx="23.5" cy="9.5" r="3" fill="#E8722A" />
+      </svg>
+      <span class="nw">vigor<span>Web</span></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#who">Who we help</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#contact" class="nav-cta">Get a quote</a></li>
+    </ul>
+    <div class="burger" id="burger" onclick="toggleMob()">
+      <span></span><span></span><span></span>
+    </div>
+  </nav>
+
+  <div class="mob" id="mob">
+    <a href="#about" onclick="toggleMob()">About</a>
+    <a href="#services" onclick="toggleMob()">Services</a>
+    <a href="#who" onclick="toggleMob()">Who we help</a>
+    <a href="#pricing" onclick="toggleMob()">Pricing</a>
+    <a href="#contact" onclick="toggleMob()">Contact</a>
+  </div>
+
+  <!-- ══ HERO ══ -->
+  <section id="hero">
+    <div class="ghost" aria-hidden="true">vigorWeb</div>
+    <div class="hero-in">
+      <div class="avail rv">
+        <div class="avail-dot"></div>
+        Currently taking on new projects
+      </div>
+      <h1 class="hh rv">
+        Your business,<br>
+        <em>found</em> and loved<br>
+        <span class="ul-line">online.</span>
+      </h1>
+      <p class="hero-desc rv2">
+        We help local businesses get a beautiful website, handle customer messages automatically with AI, and grow their
+        presence online — without the agency price tag or the runaround.
+      </p>
+      <div class="hero-row rv3">
+        <a href="#contact" class="btn-p">
+          Let's talk
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M3 8h10M9 4l4 4-4 4" />
+          </svg>
+        </a>
+        <a href="#services" class="btn-g">See what we do</a>
+      </div>
+    </div>
+
+    <!-- Floating cards -->
+    <div class="floaters" aria-hidden="true">
+      <div class="flt">
+        <div class="flt-icon">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flt-t">AI agent live</div>
+          <div class="flt-s">Answering 24 / 7</div>
+        </div>
+      </div>
+      <div class="flt">
+        <div class="flt-icon">
+          <!-- chat bubble -->
+          <svg viewBox="0 0 24 24">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flt-t">WhatsApp bot</div>
+          <div class="flt-s">38 auto-replies today</div>
+        </div>
+      </div>
+      <div class="flt">
+        <div class="flt-icon">
+          <!-- globe -->
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="2" y1="12" x2="22" y2="12" />
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flt-t">New site live</div>
+          <div class="flt-s">+40 bookings / month</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ MARQUEE ══ -->
+  <div class="mq-wrap">
+    <div class="mq-track">
+      <div class="mq-i">Websites &amp; Web Apps <div class="mq-sep"></div>
+      </div>
+      <div class="mq-i">AI Agents &amp; Automation <div class="mq-sep"></div>
+      </div>
+      <div class="mq-i">WhatsApp Automation <div class="mq-sep"></div>
+      </div>
+      <div class="mq-i">Instagram DM Bots <div class="mq-sep"></div>
+      </div>
+      <div class="mq-i">Social Media Management <div class="mq-sep"></div>
+      </div>
+      <div class="mq-i">Local SEO <div class="mq-sep"></div>
+      </div>
+      <div class="mq-i">Online Booking Systems <div class="mq-sep"></div>
+      </div>
+      <div class="mq-i">Review Management <div class="mq-sep"></div>
+      </div>
+      <div class="mq-i">Websites &amp; Web Apps <div class="mq-sep"></div>
+      </div>
+      <div class="mq-i">AI Agents &amp; Automation <div class="mq-sep"></div>
+      </div>
+      <div class="mq-i">WhatsApp Automation <div class="mq-sep"></div>
+      </div>
+      <div class="mq-i">Instagram DM Bots <div class="mq-sep"></div>
+      </div>
+      <div class="mq-i">Social Media Management <div class="mq-sep"></div>
+      </div>
+      <div class="mq-i">Local SEO <div class="mq-sep"></div>
+      </div>
+      <div class="mq-i">Online Booking Systems <div class="mq-sep"></div>
+      </div>
+      <div class="mq-i">Review Management <div class="mq-sep"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ ABOUT ══ -->
+  <section id="about">
+    <div class="mx">
+      <div class="about-g">
+        <!-- Logo showcase -->
+        <div class="logo-panel rv">
+          <div class="ld">
+            <!-- Large logo mark -->
+            <svg width="72" height="72" viewBox="0 0 72 72" fill="none">
+              <rect width="72" height="72" rx="16" fill="#1A1815" />
+              <path d="M18 20L36 52L54 20" stroke="white" stroke-width="4.5" stroke-linecap="round"
+                stroke-linejoin="round" />
+              <circle cx="54" cy="20" r="7" fill="#E8722A" />
+            </svg>
+            <div class="ld-word">vigor<span>Web</span></div>
+            <div class="ld-tag">Digital Agency</div>
+          </div>
+
+          <!-- Logo colour variants -->
+          <div class="logo-vars">
+            <div class="lv lv-a">
+              <svg width="22" height="22" viewBox="0 0 32 32" fill="none">
+                <rect width="32" height="32" rx="7" fill="#1A1815" />
+                <path d="M8.5 9.5L16 22.5L23.5 9.5" stroke="white" stroke-width="2.2" stroke-linecap="round"
+                  stroke-linejoin="round" />
+                <circle cx="23.5" cy="9.5" r="3" fill="#E8722A" />
+              </svg>
+              vigor<span>Web</span>
+            </div>
+            <div class="lv lv-b">
+              <svg width="22" height="22" viewBox="0 0 32 32" fill="none">
+                <rect width="32" height="32" rx="7" fill="rgba(255,255,255,0.1)" />
+                <path d="M8.5 9.5L16 22.5L23.5 9.5" stroke="white" stroke-width="2.2" stroke-linecap="round"
+                  stroke-linejoin="round" />
+                <circle cx="23.5" cy="9.5" r="3" fill="#E8722A" />
+              </svg>
+              vigor<span>Web</span>
+            </div>
+            <div class="lv lv-c">
+              <svg width="22" height="22" viewBox="0 0 32 32" fill="none">
+                <rect width="32" height="32" rx="7" fill="rgba(255,255,255,0.15)" />
+                <path d="M8.5 9.5L16 22.5L23.5 9.5" stroke="white" stroke-width="2.2" stroke-linecap="round"
+                  stroke-linejoin="round" />
+                <circle cx="23.5" cy="9.5" r="3" fill="white" />
+              </svg>
+              vigor<span>Web</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Text -->
+        <div class="about-t rv2">
+          <div class="eye">Who we are</div>
+          <h2 class="sec" style="margin-bottom:1.5rem">We are the team<br>behind your <em>digital growth.</em></h2>
+          <p>We are vigorWeb — a lean, dedicated team that genuinely cares about helping local businesses thrive online.
+            No account managers, no delays. You speak to us directly, we move fast, and we stay long after launch.</p>
+          <p>We work with businesses across the <b>US, UK, Australia, and UAE</b> — building websites, setting up AI
+            agents, and handling the digital side so you can focus on what you do best.</p>
+          <div class="chips">
+            <span class="chip">WordPress</span>
+            <span class="chip">Shopify</span>
+            <span class="chip">n8n Automation</span>
+            <span class="chip">OpenAI</span>
+            <span class="chip">WhatsApp API</span>
+            <span class="chip">ManyChat</span>
+            <span class="chip">Local SEO</span>
+            <span class="chip">Meta Ads</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ SERVICES ══ -->
+  <section id="services">
+    <div class="mx">
+      <div class="svc-top rv">
+        <div>
+          <div class="eye">What we do</div>
+          <h2 class="sec">Four services.<br><em>Endless results.</em></h2>
+        </div>
+        <p>Pick one, or bundle them together. Either way, we keep things simple and deliver on time.</p>
+      </div>
+
+      <div class="svc-g">
+        <!-- Featured: Websites -->
+        <div class="sc ft rv">
+          <div>
+            <div class="sc-num">01 — Core service</div>
+            <div class="sc-ico-wrap">
+              <svg viewBox="0 0 24 24">
+                <rect x="2" y="3" width="20" height="14" rx="2" />
+                <path d="M8 21h8M12 17v4" />
+              </svg>
+            </div>
+            <div class="sc-name">Websites &amp; Web Apps</div>
+            <p class="sc-desc">Fast, beautiful, mobile-first websites that convert visitors into customers. From a
+              simple 3-page site to a full Shopify store — delivered in days, not months.</p>
+            <div class="sc-pills">
+              <span class="sc-p">WordPress</span>
+              <span class="sc-p">Shopify</span>
+              <span class="sc-p">Landing Pages</span>
+              <span class="sc-p">E-Commerce</span>
+            </div>
+          </div>
+          <div class="ft-stats">
+            <div class="ft-s">
+              <div class="ft-sv">5–14</div>
+              <div class="ft-sl">Days to delivery</div>
+            </div>
+            <div class="ft-s">
+              <div class="ft-sv">100%</div>
+              <div class="ft-sl">Mobile responsive</div>
+            </div>
+            <div class="ft-s">
+              <div class="ft-sv">from $500</div>
+              <div class="ft-sl">Starting price</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Agents -->
+        <div class="sc rv">
+          <div class="sc-num">02</div>
+          <div class="sc-ico-wrap">
+            <!-- cpu / chip icon -->
+            <svg viewBox="0 0 24 24">
+              <rect x="9" y="9" width="6" height="6" rx="1" />
+              <path d="M9 1v2M15 1v2M9 21v2M15 21v2M1 9h2M1 15h2M21 9h2M21 15h2" />
+              <rect x="3" y="3" width="18" height="18" rx="3" />
+            </svg>
+          </div>
+          <div class="sc-name">AI Agents &amp; Automation</div>
+          <p class="sc-desc">A team member who works 24 / 7, never gets tired, and handles your repetitive tasks
+            automatically. Built with n8n and OpenAI, tailored to your specific business.</p>
+          <div class="sc-pills">
+            <span class="sc-p">n8n Workflows</span>
+            <span class="sc-p">OpenAI</span>
+            <span class="sc-p">Lead Capture</span>
+          </div>
+        </div>
+
+        <!-- WhatsApp & Instagram -->
+        <div class="sc rv2">
+          <div class="sc-num">03</div>
+          <div class="sc-ico-wrap">
+            <!-- message square -->
+            <svg viewBox="0 0 24 24">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            </svg>
+          </div>
+          <div class="sc-name">WhatsApp &amp; Instagram DM Bots</div>
+          <p class="sc-desc">Stop losing customers to slow replies. Our bots answer questions, take bookings, and handle
+            enquiries on WhatsApp and Instagram — automatically, around the clock.</p>
+          <div class="sc-pills">
+            <span class="sc-p">WhatsApp Business</span>
+            <span class="sc-p">Instagram DMs</span>
+            <span class="sc-p">ManyChat</span>
+          </div>
+        </div>
+
+        <!-- Social Media -->
+        <div class="sc rv3">
+          <div class="sc-num">04</div>
+          <div class="sc-ico-wrap">
+            <!-- share / nodes icon -->
+            <svg viewBox="0 0 24 24">
+              <circle cx="18" cy="5" r="3" />
+              <circle cx="6" cy="12" r="3" />
+              <circle cx="18" cy="19" r="3" />
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+            </svg>
+          </div>
+          <div class="sc-name">Social Media Management</div>
+          <p class="sc-desc">Consistent, on-brand posts every week — handled entirely by us. We write the captions,
+            design the graphics, and schedule everything so your social channels stay active.</p>
+          <div class="sc-pills">
+            <span class="sc-p">Instagram</span>
+            <span class="sc-p">Facebook</span>
+            <span class="sc-p">Content Calendar</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ PROCESS ══ -->
+  <section id="process">
+    <div class="mx">
+      <div class="rv" style="max-width:500px">
+        <div class="eye">How it works</div>
+        <h2 class="sec">Working with us is<br><em>refreshingly easy.</em></h2>
+      </div>
+      <div class="proc-g">
+        <div class="ps rv">
+          <div class="ps-n">1</div>
+          <div class="ps-t">We have a quick chat</div>
+          <p class="ps-d">Just 15 minutes. Tell us about your business and what you want to achieve. No pressure, no
+            pitch — just a genuine conversation.</p>
+        </div>
+        <div class="ps rv">
+          <div class="ps-n">2</div>
+          <div class="ps-t">You get a clear proposal</div>
+          <p class="ps-d">Within 24 hours you will have a detailed proposal: exactly what we will build, how long it
+            will take, and a fixed price. No surprises.</p>
+        </div>
+        <div class="ps rv2">
+          <div class="ps-n">3</div>
+          <div class="ps-t">We build and keep you updated</div>
+          <p class="ps-d">We check in regularly, take your feedback seriously, and make sure everything feels right
+            before we go live.</p>
+        </div>
+        <div class="ps rv2">
+          <div class="ps-n">4</div>
+          <div class="ps-t">Launch and ongoing support</div>
+          <p class="ps-d">We go live — and we do not disappear. Monthly maintenance and support keep your digital
+            presence working hard for you.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ WHO ══ -->
+  <section id="who">
+    <div class="mx">
+      <div class="rv" style="text-align:center;max-width:480px;margin:0 auto 0">
+        <div class="eye" style="justify-content:center">Who we help</div>
+        <h2 class="sec">Built for<br><em>local businesses.</em></h2>
+      </div>
+      <div class="who-g rv">
+
+        <div class="wc">
+          <div class="wc-ico">
+            <!-- utensils -->
+            <svg viewBox="0 0 24 24">
+              <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
+              <line x1="7" y1="2" x2="7" y2="22" />
+              <path d="M21 15V2a5 5 0 0 0-5 5v6h3.5a1.5 1.5 0 0 1 1.5 1.5v.5a3 3 0 0 1-3 3h-1v4" />
+            </svg>
+          </div>
+          <div class="wc-n">Restaurants &amp; Cafes</div>
+          <p class="wc-d">Online menus, WhatsApp order bots, reservation systems, and local SEO to bring in new
+            customers.</p>
+          <div class="wc-v">from $500</div>
+        </div>
+
+        <div class="wc">
+          <div class="wc-ico">
+            <!-- scissors -->
+            <svg viewBox="0 0 24 24">
+              <circle cx="6" cy="6" r="3" />
+              <circle cx="6" cy="18" r="3" />
+              <line x1="20" y1="4" x2="8.12" y2="15.88" />
+              <line x1="14.47" y1="14.48" x2="20" y2="20" />
+              <line x1="8.12" y1="8.12" x2="12" y2="12" />
+            </svg>
+          </div>
+          <div class="wc-n">Salons &amp; Spas</div>
+          <p class="wc-d">Booking systems, Instagram DM automation, portfolio galleries, and social media management.
+          </p>
+          <div class="wc-v">from $500</div>
+        </div>
+
+        <div class="wc">
+          <div class="wc-ico">
+            <!-- cross / medical -->
+            <svg viewBox="0 0 24 24">
+              <path d="M22 12h-4M6 12H2M12 6V2M12 22v-4" />
+              <rect x="6" y="6" width="12" height="12" rx="2" />
+            </svg>
+          </div>
+          <div class="wc-n">Clinics &amp; Dentists</div>
+          <p class="wc-d">Professional trust-building websites, appointment booking, FAQ bots, and local SEO.</p>
+          <div class="wc-v">from $600</div>
+        </div>
+
+        <div class="wc">
+          <div class="wc-ico">
+            <!-- activity / fitness -->
+            <svg viewBox="0 0 24 24">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+            </svg>
+          </div>
+          <div class="wc-n">Gyms &amp; Studios</div>
+          <p class="wc-d">Class schedules, membership pages, AI support chatbots, and Instagram content management.</p>
+          <div class="wc-v">from $500</div>
+        </div>
+
+        <div class="wc">
+          <div class="wc-ico">
+            <!-- tool / wrench -->
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+            </svg>
+          </div>
+          <div class="wc-n">Trades &amp; Contractors</div>
+          <p class="wc-d">Lead generation websites, quote request forms, review management, and Google Business setup.
+          </p>
+          <div class="wc-v">from $400</div>
+        </div>
+
+        <div class="wc">
+          <div class="wc-ico">
+            <!-- shopping bag -->
+            <svg viewBox="0 0 24 24">
+              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <path d="M16 10a4 4 0 0 1-8 0" />
+            </svg>
+          </div>
+          <div class="wc-n">Online Stores</div>
+          <p class="wc-d">Shopify stores, product pages, email automation, and social media to drive traffic and sales.
+          </p>
+          <div class="wc-v">from $800</div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ PROOF ══ -->
+  <section id="proof">
+    <div class="mx">
+      <div class="rv">
+        <div class="eye">What clients say</div>
+        <h2 class="sec">We let the results<br><em>do the talking.</em></h2>
+      </div>
+      <div class="proof-g rv">
+
+        <div class="pc">
+          <div class="pc-stars">
+            <svg viewBox="0 0 24 24">
+              <polygon
+                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            </svg>
+            <svg viewBox="0 0 24 24">
+              <polygon
+                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            </svg>
+            <svg viewBox="0 0 24 24">
+              <polygon
+                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            </svg>
+            <svg viewBox="0 0 24 24">
+              <polygon
+                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            </svg>
+            <svg viewBox="0 0 24 24">
+              <polygon
+                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            </svg>
+          </div>
+          <p class="pc-t">"I was nervous about the whole process but the vigorWeb team made it so easy. Our restaurant
+            website went live in 10 days and we started getting online reservations the same week."</p>
+          <div>
+            <div class="pc-n">James T.</div>
+            <div class="pc-b">Restaurant Owner &middot; London, UK</div>
+          </div>
+        </div>
+
+        <div class="pc">
+          <div class="pc-stars">
+            <svg viewBox="0 0 24 24">
+              <polygon
+                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            </svg>
+            <svg viewBox="0 0 24 24">
+              <polygon
+                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            </svg>
+            <svg viewBox="0 0 24 24">
+              <polygon
+                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            </svg>
+            <svg viewBox="0 0 24 24">
+              <polygon
+                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            </svg>
+            <svg viewBox="0 0 24 24">
+              <polygon
+                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            </svg>
+          </div>
+          <p class="pc-t">"The WhatsApp bot answers 80 % of our booking questions automatically. My team can finally
+            focus on clients instead of replying to the same messages all day long."</p>
+          <div>
+            <div class="pc-n">Priya M.</div>
+            <div class="pc-b">Salon Owner &middot; New York, USA</div>
+          </div>
+        </div>
+
+        <div class="pc">
+          <div class="pc-stars">
+            <svg viewBox="0 0 24 24">
+              <polygon
+                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            </svg>
+            <svg viewBox="0 0 24 24">
+              <polygon
+                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            </svg>
+            <svg viewBox="0 0 24 24">
+              <polygon
+                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            </svg>
+            <svg viewBox="0 0 24 24">
+              <polygon
+                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            </svg>
+            <svg viewBox="0 0 24 24">
+              <polygon
+                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            </svg>
+          </div>
+          <p class="pc-t">"Within 6 weeks of the redesign and Google listing work, we went from page 3 to the top 3 for
+            our local search term. New patients tell us every week they found us on Google."</p>
+          <div>
+            <div class="pc-n">Dr. Sarah K.</div>
+            <div class="pc-b">Dental Clinic &middot; Sydney, AUS</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="pnums rv2">
+        <div>
+          <div class="pn-v">50+</div>
+          <div class="pn-l">Businesses helped across 4 countries</div>
+        </div>
+        <div>
+          <div class="pn-v">5 days</div>
+          <div class="pn-l">Average website delivery time</div>
+        </div>
+        <div>
+          <div class="pn-v">$0</div>
+          <div class="pn-l">Hidden fees — ever</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ PRICING ══ -->
+  <section id="pricing">
+    <div class="mx">
+      <div class="pi rv">
+        <div class="eye" style="justify-content:center">Pricing</div>
+        <h2 class="sec">Fair pricing.<br><em>Real value.</em></h2>
+        <p>All prices in USD. Custom quotes available for larger projects. We are always upfront — no surprises on your
+          invoice.</p>
+      </div>
+
+      <div class="price-g rv">
+        <div class="prc">
+          <div class="prc-h">
+            <div class="prc-tier">Starter</div>
+            <div class="prc-price">$500</div>
+            <div class="prc-sub">One-time &middot; Ready in 5–7 days</div>
+          </div>
+          <div class="prc-b">
+            <div class="pf"><svg viewBox="0 0 24 24">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>Up to 3-page website</div>
+            <div class="pf"><svg viewBox="0 0 24 24">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>Mobile responsive design</div>
+            <div class="pf"><svg viewBox="0 0 24 24">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>Contact form included</div>
+            <div class="pf"><svg viewBox="0 0 24 24">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>Basic SEO setup</div>
+            <div class="pf"><svg viewBox="0 0 24 24">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>2 rounds of revisions</div>
+            <div class="pf"><svg viewBox="0 0 24 24">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>30-day post-launch support</div>
+          </div>
+        </div>
+
+        <div class="prc hot">
+          <div class="prc-h">
+            <div class="prc-badge">Most popular</div>
+            <div class="prc-tier">Pro</div>
+            <div class="prc-price">$800–$1,200</div>
+            <div class="prc-sub">One-time &middot; Ready in 7–14 days</div>
+          </div>
+          <div class="prc-b">
+            <div class="pf"><svg viewBox="0 0 24 24">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>5–8 page professional website</div>
+            <div class="pf"><svg viewBox="0 0 24 24">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>Online booking integration</div>
+            <div class="pf"><svg viewBox="0 0 24 24">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>AI support chatbot</div>
+            <div class="pf"><svg viewBox="0 0 24 24">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>Google Business optimisation</div>
+            <div class="pf"><svg viewBox="0 0 24 24">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>Speed &amp; SEO optimisation</div>
+            <div class="pf"><svg viewBox="0 0 24 24">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>3 months maintenance included</div>
+          </div>
+        </div>
+
+        <div class="prc">
+          <div class="prc-h">
+            <div class="prc-tier">Full Digital Package</div>
+            <div class="prc-price">$2,000+</div>
+            <div class="prc-sub">One-time + monthly retainer</div>
+          </div>
+          <div class="prc-b">
+            <div class="pf"><svg viewBox="0 0 24 24">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>Everything in Pro</div>
+            <div class="pf"><svg viewBox="0 0 24 24">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>WhatsApp &amp; Instagram DM bot</div>
+            <div class="pf"><svg viewBox="0 0 24 24">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>Social media management</div>
+            <div class="pf"><svg viewBox="0 0 24 24">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>AI automation setup</div>
+            <div class="pf"><svg viewBox="0 0 24 24">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>Monthly performance reports</div>
+            <div class="pf"><svg viewBox="0 0 24 24">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>Priority support, always</div>
+          </div>
+        </div>
+      </div>
+
+      <p class="price-note rv2">Not sure which one fits? <a href="#contact">Just ask us</a> — we will figure it out
+        together.</p>
+    </div>
+  </section>
+
+  <!-- ══ CONTACT ══ -->
+  <section id="contact">
+    <div class="mx">
+      <div class="con-g">
+        <div class="con-lede rv">
+          <div class="eye">Get in touch</div>
+          <h2 class="sec">Let's talk about<br><em>your business.</em></h2>
+          <p>Send us a message and we will get back to you within a few hours. No hard sell, no obligation — just a
+            friendly conversation about how we can help.</p>
+          <div class="ci-list">
+            <div class="ci">
+              <div class="ci-ic">
+                <svg viewBox="0 0 24 24">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                  <polyline points="22,6 12,13 2,6" />
+                </svg>
+              </div>
+              <div>
+                <div class="ci-v">official.vigorweb@gmail.com</div>
+                <div class="ci-s">Email us anytime</div>
+              </div>
+            </div>
+            <div class="ci">
+              <div class="ci-ic">
+                <svg viewBox="0 0 24 24">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+              </div>
+              <div>
+                <div class="ci-v">WhatsApp available</div>
+                <div class="ci-s">We usually reply within 2 hours</div>
+              </div>
+            </div>
+            <div class="ci">
+              <div class="ci-ic">
+                <svg viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="2" y1="12" x2="22" y2="12" />
+                  <path
+                    d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                </svg>
+              </div>
+              <div>
+                <div class="ci-v">US &middot; UK &middot; AUS &middot; UAE</div>
+                <div class="ci-s">We work across all time zones</div>
+              </div>
+            </div>
+            <div class="ci">
+              <div class="ci-ic">
+                <svg viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
+              </div>
+              <div>
+                <div class="ci-v">Proposal within 24 hours</div>
+                <div class="ci-s">After we hear from you</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rv2">
+          <div class="fb">
+            <div id="fWrap">
+              <div class="fb-t">Get a free quote</div>
+              <p class="fb-s">Tell us what you need — we will get back to you today.</p>
+              <div class="fr">
+                <div class="fld"><label for="fn">First name</label><input type="text" id="fn" placeholder="Sarah"></div>
+                <div class="fld"><label for="ln">Last name</label><input type="text" id="ln" placeholder="Johnson">
+                </div>
+              </div>
+              <div class="fld"><label for="em">Email address</label><input type="email" id="em"
+                  placeholder="sarah@yourbusiness.com"></div>
+              <div class="fld"><label for="bn">Business name</label><input type="text" id="bn"
+                  placeholder="The Golden Fork"></div>
+              <div class="fld">
+                <label for="sv">What do you need?</label>
+                <select id="sv">
+                  <option value="" disabled selected>Choose a service…</option>
+                  <option>Website Design &amp; Development</option>
+                  <option>AI Agent / Chatbot</option>
+                  <option>WhatsApp or Instagram DM Bot</option>
+                  <option>Social Media Management</option>
+                  <option>Full Digital Package</option>
+                  <option>Not sure — need advice</option>
+                </select>
+              </div>
+              <div class="fld">
+                <label for="bg">Budget (USD)</label>
+                <select id="bg">
+                  <option value="" disabled selected>Select a range…</option>
+                  <option>Under $500</option>
+                  <option>$500 – $1,000</option>
+                  <option>$1,000 – $2,500</option>
+                  <option>$2,500 – $5,000</option>
+                  <option>$5,000+</option>
+                </select>
+              </div>
+              <div class="fld"><label for="msg">Tell us about your business</label><textarea id="msg"
+                  placeholder="What does your business do, what problem are you trying to solve, and when are you looking to start?"></textarea>
+              </div>
+              <button class="fsub" onclick="doSub()">
+                Send message
+                <svg viewBox="0 0 24 24">
+                  <line x1="22" y1="2" x2="11" y2="13" />
+                  <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="fok" id="fOk">
+              <div class="fok-ic">
+                <svg viewBox="0 0 24 24">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              </div>
+              <h3>Message sent.</h3>
+              <p>Thanks for getting in touch — we will review your project and come back to you within a few hours.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ FOOTER ══ -->
+  <footer>
+    <div class="ft-g">
+      <div class="ft-brand">
+        <a href="#" style="display:inline-flex;align-items:center;gap:9px;text-decoration:none;margin-bottom:.25rem">
+          <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+            <rect width="32" height="32" rx="7" fill="#E8E3DA" fill-opacity=".12" />
+            <path d="M8.5 9.5L16 22.5L23.5 9.5" stroke="white" stroke-width="2.2" stroke-linecap="round"
+              stroke-linejoin="round" />
+            <circle cx="23.5" cy="9.5" r="3" fill="#E8722A" />
+          </svg>
+          <span
+            style="font-family:var(--sans);font-size:15px;font-weight:700;color:#fff;letter-spacing:-.03em">vigor<span
+              style="color:rgba(255,255,255,.35)">Web</span></span>
+        </a>
+        <p>Websites, AI agents, and automation for local businesses. Built with care. Delivered with honesty.</p>
+      </div>
+      <div class="ft-col">
+        <h4>Services</h4>
+        <a href="#services">Website Design</a>
+        <a href="#services">AI Agents</a>
+        <a href="#services">WhatsApp Bots</a>
+        <a href="#services">Social Media</a>
+      </div>
+      <div class="ft-col">
+        <h4>Company</h4>
+        <a href="#about">About us</a>
+        <a href="#who">Who we help</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#contact">Contact</a>
+      </div>
+      <div class="ft-col">
+        <h4>We serve</h4>
+        <a href="#">USA &amp; Canada</a>
+        <a href="#">United Kingdom</a>
+        <a href="#">Australia &amp; NZ</a>
+        <a href="#">UAE &amp; Gulf</a>
+      </div>
+    </div>
+    <div class="ft-b">
+      <span>&copy; 2025 vigorWeb. All rights reserved.</span>
+      <span><a href="#contact">Start a project</a></span>
+    </div>
+  </footer>
+
+  <script>
+    // Custom cursor — smooth lag ring
+    (function () {
+      const dot = document.getElementById('cD');
+      const ring = document.getElementById('cR');
+      if (!dot || !ring) return;
+      let mx = 0, my = 0, rx = 0, ry = 0;
+      // Move dot instantly
+      document.addEventListener('mousemove', e => {
+        mx = e.clientX; my = e.clientY;
+        dot.style.left = mx + 'px'; dot.style.top = my + 'px';
+      });
+      // Ring follows with lag
+      (function loop() {
+        rx += (mx - rx) * .12; ry += (my - ry) * .12;
+        ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+        requestAnimationFrame(loop);
+      })();
+      // Hover state on interactive elements
+      const targets = 'a,button,.sc,.wc,.prc,.burger,.flt,.chip,.about-tag';
+      document.querySelectorAll(targets).forEach(el => {
+        el.addEventListener('mouseenter', () => document.body.classList.add('hov'));
+        el.addEventListener('mouseleave', () => document.body.classList.remove('hov'));
+      });
+      // Show cursor only once mouse has moved (avoids flash)
+      document.addEventListener('mousemove', () => {
+        document.body.classList.add('cursor-ready');
+      }, { once: true });
+      document.addEventListener('mouseleave', () => { dot.style.opacity = '0'; ring.style.opacity = '0' });
+      document.addEventListener('mouseenter', () => { dot.style.opacity = '1'; ring.style.opacity = '1' });
+    })();
+
+    // Nav + progress
+    window.addEventListener('scroll', () => {
+      document.getElementById('nav').classList.toggle('stuck', scrollY > 50);
+      const h = document.documentElement.scrollHeight - innerHeight;
+      document.getElementById('prog').style.width = (h > 0 ? scrollY / h * 100 : 0) + '%';
+    });
+
+    // Scroll reveal — skip hero elements (they animate via CSS keyframes)
+    const io = new IntersectionObserver(es => {
+      es.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('in');
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.rv,.rv2,.rv3').forEach(el => {
+      // Don't observe hero children — they animate themselves
+      if (!el.closest('#hero')) io.observe(el);
+    });
+
+    // Mobile menu
+    function toggleMob() { document.getElementById('mob').classList.toggle('on') }
+
+    // Form submit
+    async function doSub() {
+      const fn = document.getElementById('fn').value.trim();
+      const em = document.getElementById('em').value.trim();
+      if (!fn || !em) { document.getElementById(!fn ? 'fn' : 'em').focus(); return }
+      const btn = document.querySelector('.fsub');
+      const orig = btn.innerHTML;
+      btn.innerHTML = 'Sending…'; btn.disabled = true; btn.style.opacity = '.7';
+      try {
+        const res = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            firstName: fn, lastName: document.getElementById('ln').value.trim(),
+            email: em, businessName: document.getElementById('bn').value.trim(),
+            service: document.getElementById('sv').value,
+            budget: document.getElementById('bg').value,
+            message: document.getElementById('msg').value.trim()
+          }),
+        });
+        const data = await res.json();
+        if (data.success) {
+          document.getElementById('fWrap').style.display = 'none';
+          document.getElementById('fOk').style.display = 'block';
+        } else {
+          alert((data.errors || [data.error || 'Something went wrong.']).join('\n'));
+          btn.innerHTML = orig; btn.disabled = false; btn.style.opacity = '1';
+        }
+      } catch (e) {
+        alert('Could not connect. Please email us at official.vigorweb@gmail.com');
+        btn.innerHTML = orig; btn.disabled = false; btn.style.opacity = '1';
+      }
+    }
+
+    // Anchor offset
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        const t = document.querySelector(a.getAttribute('href'));
+        if (!t) return; e.preventDefault();
+        window.scrollTo({ top: t.offsetTop - 66, behavior: 'smooth' });
+      });
+    });
+  </script>
+</body>
+
+</html>
