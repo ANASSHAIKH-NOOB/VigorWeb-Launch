@@ -19,20 +19,18 @@ const PORT = process.env.PORT || 3000;
 // ── GMAIL TRANSPORTER ────────────────────────────────────────
 const transporter = nodemailer.createTransport({
   service: 'gmail',
-  auth: {
-    user: process.env.GMAIL_USER,  // official.vigorweb@gmail.com
-    pass: process.env.GMAIL_PASS,  // 16-char App Password from Google
-  },
+  auth: { user: process.env.GMAIL_USER, pass: process.env.GMAIL_PASS },
+  connectionTimeout: 6000,
+  greetingTimeout: 6000,
+  socketTimeout: 8000,
+  pool: true,
+  maxConnections: 3,
 });
 
-// Verify connection on startup
+// Log Gmail status on startup (non-blocking)
 transporter.verify((err) => {
-  if (err) {
-    console.error('❌  Gmail connection failed:', err.message);
-    console.error('    → Check GMAIL_USER and GMAIL_PASS in your .env file');
-  } else {
-    console.log('✅  Gmail connected — ready to send emails');
-  }
+  if (err) console.error('Gmail NOT connected:', err.message, '— check GMAIL_USER/GMAIL_PASS in Railway Variables');
+  else console.log('Gmail connected and ready');
 });
 
 // ── MIDDLEWARE ───────────────────────────────────────────────
@@ -262,39 +260,35 @@ app.post('/api/contact', limiter, async (req, res) => {
     date: formatDate(),
   };
 
-  try {
-    // Send notification to vigorWeb
-    await transporter.sendMail({
-      from: `"vigorWeb Contact Form" <${process.env.GMAIL_USER}>`,
+  // Respond to the user immediately — do not wait for email
+  res.status(200).json({ success: true, message: 'Enquiry received!' });
+
+  // Send both emails in background, in parallel — 12 s timeout each
+  const withTimeout = (promise, ms) =>
+    Promise.race([promise, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+
+  Promise.all([
+    withTimeout(transporter.sendMail({
+      from: `"vigorWeb Form" <${process.env.GMAIL_USER}>`,
       to: 'official.vigorweb@gmail.com',
       subject: `New enquiry — ${d.businessName || d.firstName} (${d.service || 'General'})`,
       html: buildNotificationEmail(d),
-    });
-
-    // Send auto-reply to client
-    await transporter.sendMail({
+    }), 12000),
+    withTimeout(transporter.sendMail({
       from: `"vigorWeb" <${process.env.GMAIL_USER}>`,
       to: d.email,
       subject: `We received your message, ${d.firstName}!`,
       html: buildAutoReply(d),
-    });
-
-    return res.status(200).json({
-      success: true,
-      message: 'Your enquiry has been sent. Check your inbox for a confirmation email.',
-    });
-
-  } catch (err) {
-    console.error('Email send error:', err.message);
-    return res.status(500).json({
-      success: false,
-      error: 'Failed to send email. Please contact us directly at official.vigorweb@gmail.com',
-    });
-  }
+    }), 12000),
+  ]).then(() => {
+    console.log(`Emails sent — ${d.email}`);
+  }).catch(err => {
+    console.error('Background email error:', err.message);
+  });
 });
 
 // SPA fallback — serve index.html for any unmatched route
-app.use((req, res) => {
+app.get('/{*splat}', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
